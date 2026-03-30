@@ -1,43 +1,114 @@
-import java.util.*;
+import java.util.ArrayList;
+
+class Transaction {
+    String id;
+    double fee;
+    String timestamp;
+
+    Transaction(String id, double fee, String timestamp) {
+        this.id = id;
+        this.fee = fee;
+        this.timestamp = timestamp;
+    }
+
+    public String toString() {
+        return id + ":" + fee + "@" + timestamp;
+    }
+}
+
 public class q1 {
-    static HashMap<String, Integer> users = new HashMap<>();
-    static HashMap<String, Integer> attempts = new HashMap<>();
+    static void bubbleSortByFee(ArrayList<Transaction> transactions) {
+        int n = transactions.size();
+        int passes = 0;
+        int swaps = 0;
 
-    public static void main(String[] args) {
-        users.put("john_doe", 1);
-        users.put("admin", 2);
-
-        System.out.println(checkAvailability("john_doe"));
-        System.out.println(checkAvailability("jane_smith"));
-        System.out.println(suggestAlternatives("john_doe"));
-        System.out.println(getMostAttempted());
-    }
-
-    static boolean checkAvailability(String username) {
-        attempts.put(username, attempts.getOrDefault(username, 0) + 1);
-        if (users.containsKey(username)) return false;
-        return true;
-    }
-
-    static List<String> suggestAlternatives(String username) {
-        List<String> list = new ArrayList<>();
-        for (int i = 1; i <= 3; i++) {
-            String s = username + i;
-            if (!users.containsKey(s)) list.add(s);
-        }
-        list.add(username.replace("_", "."));
-        return list;
-    }
-
-    static String getMostAttempted() {
-        String name = "";
-        int max = 0;
-        for (String key : attempts.keySet()) {
-            if (attempts.get(key) > max) {
-                max = attempts.get(key);
-                name = key;
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+            passes++;
+            for (int j = 0; j < n - i - 1; j++) {
+                if (transactions.get(j).fee > transactions.get(j + 1).fee) {
+                    Transaction temp = transactions.get(j);
+                    transactions.set(j, transactions.get(j + 1));
+                    transactions.set(j + 1, temp);
+                    swaps++;
+                    swapped = true;
+                }
+            }
+            if (!swapped) {
+                break;
             }
         }
-        return name;
+
+        System.out.println("Bubble Sort (fees ascending):");
+        for (Transaction t : transactions) {
+            System.out.println(t.id + ":" + t.fee);
+        }
+        System.out.println("Passes: " + passes);
+        System.out.println("Swaps: " + swaps);
+    }
+
+    static void insertionSortByFeeAndTimestamp(ArrayList<Transaction> transactions) {
+        for (int i = 1; i < transactions.size(); i++) {
+            Transaction key = transactions.get(i);
+            int j = i - 1;
+
+            while (j >= 0 && (
+                    transactions.get(j).fee > key.fee ||
+                            (transactions.get(j).fee == key.fee &&
+                                    transactions.get(j).timestamp.compareTo(key.timestamp) > 0))) {
+                transactions.set(j + 1, transactions.get(j));
+                j--;
+            }
+
+            transactions.set(j + 1, key);
+        }
+
+        System.out.println("Insertion Sort (fee + timestamp ascending):");
+        for (Transaction t : transactions) {
+            System.out.println(t.id + ":" + t.fee + "@" + t.timestamp);
+        }
+    }
+
+    static void findHighFeeOutliers(ArrayList<Transaction> transactions) {
+        boolean found = false;
+        System.out.println("High-fee outliers:");
+        for (Transaction t : transactions) {
+            if (t.fee > 50) {
+                System.out.println(t.id + ":" + t.fee);
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("none");
+        }
+    }
+
+    static ArrayList<Transaction> copyList(ArrayList<Transaction> original) {
+        ArrayList<Transaction> copy = new ArrayList<>();
+        for (Transaction t : original) {
+            copy.add(new Transaction(t.id, t.fee, t.timestamp));
+        }
+        return copy;
+    }
+
+    public static void main(String[] args) {
+        ArrayList<Transaction> transactions = new ArrayList<>();
+
+        transactions.add(new Transaction("id1", 10.5, "10:00"));
+        transactions.add(new Transaction("id2", 25.0, "09:30"));
+        transactions.add(new Transaction("id3", 5.0, "10:15"));
+        transactions.add(new Transaction("id4", 60.0, "11:00"));
+        transactions.add(new Transaction("id5", 25.0, "09:00"));
+
+        ArrayList<Transaction> bubbleList = copyList(transactions);
+        ArrayList<Transaction> insertionList = copyList(transactions);
+
+        bubbleSortByFee(bubbleList);
+        System.out.println();
+
+        insertionSortByFeeAndTimestamp(insertionList);
+        System.out.println();
+
+        findHighFeeOutliers(transactions);
     }
 }

@@ -1,60 +1,172 @@
-import java.util.*;
+class Trade {
+    String id;
+    int volume;
+
+    Trade(String id, int volume) {
+        this.id = id;
+        this.volume = volume;
+    }
+}
 
 public class q3 {
-
-    static class Entry {
-        String ip;
-        long expiry;
-
-        Entry(String ip, long ttl) {
-            this.ip = ip;
-            this.expiry = System.currentTimeMillis() + ttl * 1000;
+    static void mergeSort(Trade[] arr, int left, int right) {
+        if (left < right) {
+            int mid = (left + right) / 2;
+            mergeSort(arr, left, mid);
+            mergeSort(arr, mid + 1, right);
+            merge(arr, left, mid, right);
         }
     }
 
-    static HashMap<String, Entry> cache = new HashMap<>();
-    static int hits = 0;
-    static int miss = 0;
-    static int limit = 5;
+    static void merge(Trade[] arr, int left, int mid, int right) {
+        int n1 = mid - left + 1;
+        int n2 = right - mid;
 
-    public static void main(String[] args) {
-        System.out.println(resolve("google.com"));
-        System.out.println(resolve("google.com"));
-        System.out.println(getCacheStats());
+        Trade[] L = new Trade[n1];
+        Trade[] R = new Trade[n2];
+
+        for (int i = 0; i < n1; i++) {
+            L[i] = arr[left + i];
+        }
+        for (int j = 0; j < n2; j++) {
+            R[j] = arr[mid + 1 + j];
+        }
+
+        int i = 0, j = 0, k = left;
+
+        while (i < n1 && j < n2) {
+            if (L[i].volume <= R[j].volume) {
+                arr[k] = L[i];
+                i++;
+            } else {
+                arr[k] = R[j];
+                j++;
+            }
+            k++;
+        }
+
+        while (i < n1) {
+            arr[k] = L[i];
+            i++;
+            k++;
+        }
+
+        while (j < n2) {
+            arr[k] = R[j];
+            j++;
+            k++;
+        }
     }
 
-    static String resolve(String domain) {
-        if (cache.containsKey(domain)) {
-            Entry e = cache.get(domain);
-            if (System.currentTimeMillis() < e.expiry) {
-                hits++;
-                return "Cache HIT " + e.ip;
-            } else {
-                cache.remove(domain);
+    static void quickSortDesc(Trade[] arr, int low, int high) {
+        if (low < high) {
+            int p = partition(arr, low, high);
+            quickSortDesc(arr, low, p - 1);
+            quickSortDesc(arr, p + 1, high);
+        }
+    }
+
+    static int partition(Trade[] arr, int low, int high) {
+        int pivot = arr[high].volume;
+        int i = low - 1;
+
+        for (int j = low; j < high; j++) {
+            if (arr[j].volume > pivot) {
+                i++;
+                Trade temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
             }
         }
 
-        miss++;
-        String ip = queryDNS(domain);
+        Trade temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
 
-        if (cache.size() >= limit) {
-            String key = cache.keySet().iterator().next();
-            cache.remove(key);
+        return i + 1;
+    }
+
+    static Trade[] mergeTwoSortedLists(Trade[] a, Trade[] b) {
+        Trade[] result = new Trade[a.length + b.length];
+        int i = 0, j = 0, k = 0;
+
+        while (i < a.length && j < b.length) {
+            if (a[i].volume <= b[j].volume) {
+                result[k++] = a[i++];
+            } else {
+                result[k++] = b[j++];
+            }
         }
 
-        cache.put(domain, new Entry(ip, 300));
-        return "Cache MISS " + ip;
+        while (i < a.length) {
+            result[k++] = a[i++];
+        }
+
+        while (j < b.length) {
+            result[k++] = b[j++];
+        }
+
+        return result;
     }
 
-    static String queryDNS(String domain) {
-        Random r = new Random();
-        return "172.217.14." + (200 + r.nextInt(20));
+    static int totalVolume(Trade[] arr) {
+        int sum = 0;
+        for (Trade t : arr) {
+            sum += t.volume;
+        }
+        return sum;
     }
 
-    static String getCacheStats() {
-        int total = hits + miss;
-        double rate = 0;
-        if (total > 0) rate = (hits * 100.0) / total;
-        return "Hit Rate: " + rate + "%";
+    static Trade[] copy(Trade[] arr) {
+        Trade[] temp = new Trade[arr.length];
+        for (int i = 0; i < arr.length; i++) {
+            temp[i] = new Trade(arr[i].id, arr[i].volume);
+        }
+        return temp;
+    }
+
+    public static void main(String[] args) {
+        Trade[] trades = {
+                new Trade("trade3", 500),
+                new Trade("trade1", 100),
+                new Trade("trade2", 300)
+        };
+
+        Trade[] mergeArray = copy(trades);
+        Trade[] quickArray = copy(trades);
+
+        mergeSort(mergeArray, 0, mergeArray.length - 1);
+        System.out.println("Merge Sort Ascending:");
+        for (Trade t : mergeArray) {
+            System.out.println(t.id + " : " + t.volume);
+        }
+
+        System.out.println();
+
+        quickSortDesc(quickArray, 0, quickArray.length - 1);
+        System.out.println("Quick Sort Descending:");
+        for (Trade t : quickArray) {
+            System.out.println(t.id + " : " + t.volume);
+        }
+
+        System.out.println();
+
+        Trade[] morning = {
+                new Trade("m1", 100),
+                new Trade("m2", 300)
+        };
+
+        Trade[] afternoon = {
+                new Trade("a1", 200),
+                new Trade("a2", 400)
+        };
+
+        Trade[] merged = mergeTwoSortedLists(morning, afternoon);
+        System.out.println("Merged Trade List:");
+        for (Trade t : merged) {
+            System.out.println(t.id + " : " + t.volume);
+        }
+
+        System.out.println("Total Volume: " + totalVolume(merged));
     }
 }

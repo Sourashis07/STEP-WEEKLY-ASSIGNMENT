@@ -1,55 +1,94 @@
-import java.util.*;
+import java.util.Arrays;
 
 public class q5 {
+    static int linearFirst(String[] arr, String target) {
+        int comparisons = 0;
+        for (int i = 0; i < arr.length; i++) {
+            comparisons++;
+            if (arr[i].equals(target)) {
+                System.out.println("Linear First Occurrence Index: " + i);
+                System.out.println("Comparisons: " + comparisons);
+                return i;
+            }
+        }
+        System.out.println("Not found");
+        System.out.println("Comparisons: " + comparisons);
+        return -1;
+    }
 
-    static HashMap<String,Integer> pageViews = new HashMap<>();
-    static HashMap<String,Set<String>> uniqueVisitors = new HashMap<>();
-    static HashMap<String,Integer> sources = new HashMap<>();
+    static int linearLast(String[] arr, String target) {
+        int comparisons = 0;
+        for (int i = arr.length - 1; i >= 0; i--) {
+            comparisons++;
+            if (arr[i].equals(target)) {
+                System.out.println("Linear Last Occurrence Index: " + i);
+                System.out.println("Comparisons: " + comparisons);
+                return i;
+            }
+        }
+        System.out.println("Not found");
+        System.out.println("Comparisons: " + comparisons);
+        return -1;
+    }
+
+    static int binarySearch(String[] arr, String target) {
+        int low = 0, high = arr.length - 1;
+        int comparisons = 0;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            comparisons++;
+            int cmp = arr[mid].compareTo(target);
+
+            if (cmp == 0) {
+                System.out.println("Binary Search Found at Index: " + mid);
+                System.out.println("Comparisons: " + comparisons);
+                return mid;
+            } else if (cmp < 0) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        System.out.println("Not found");
+        System.out.println("Comparisons: " + comparisons);
+        return -1;
+    }
+
+    static int countOccurrences(String[] arr, String target) {
+        int count = 0;
+        for (String s : arr) {
+            if (s.equals(target)) {
+                count++;
+            }
+        }
+        return count;
+    }
 
     public static void main(String[] args) {
+        String[] logs = {"accB", "accA", "accB", "accC", "accB"};
 
-        processEvent("/article/breaking-news","user_123","google");
-        processEvent("/article/breaking-news","user_456","facebook");
-        processEvent("/sports/championship","user_123","direct");
-        processEvent("/sports/championship","user_789","google");
-
-        getDashboard();
-    }
-
-    static void processEvent(String url,String userId,String source){
-
-        pageViews.put(url,pageViews.getOrDefault(url,0)+1);
-
-        if(!uniqueVisitors.containsKey(url)){
-            uniqueVisitors.put(url,new HashSet<>());
+        System.out.println("Original Array:");
+        for (String s : logs) {
+            System.out.print(s + " ");
         }
-        uniqueVisitors.get(url).add(userId);
+        System.out.println("\n");
 
-        sources.put(source,sources.getOrDefault(source,0)+1);
-    }
+        linearFirst(logs, "accB");
+        linearLast(logs, "accB");
 
-    static void getDashboard(){
+        System.out.println();
 
-        List<Map.Entry<String,Integer>> list = new ArrayList<>(pageViews.entrySet());
-        list.sort((a,b)->b.getValue()-a.getValue());
-
-        System.out.println("Top Pages:");
-
-        int count=0;
-        for(Map.Entry<String,Integer> e:list){
-            String url=e.getKey();
-            int views=e.getValue();
-            int unique=uniqueVisitors.get(url).size();
-
-            count++;
-            System.out.println(count+". "+url+" - "+views+" views ("+unique+" unique)");
-
-            if(count==10) break;
+        Arrays.sort(logs);
+        System.out.println("Sorted Array:");
+        for (String s : logs) {
+            System.out.print(s + " ");
         }
+        System.out.println("\n");
 
-        System.out.println("Traffic Sources:");
-        for(String s:sources.keySet()){
-            System.out.println(s+" : "+sources.get(s));
-        }
+        binarySearch(logs, "accB");
+        System.out.println("Count of accB: " + countOccurrences(logs, "accB"));
+        System.out.println("Time Complexity: Linear O(n), Binary O(log n)");
     }
 }
